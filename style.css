@@ -23,7 +23,7 @@ body {
   min-height: 100vh;
   display: flex;
   justify-content: center;
-  padding: 16px;
+  padding: 10px 16px;
 }
 
 .app-shell {
@@ -31,7 +31,7 @@ body {
   max-width: 1080px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .hud-top {
@@ -238,7 +238,7 @@ body {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.38);
   background: #1d5731;
   flex-shrink: 0;
-  width: min(660px, 92vw, calc((100vh - 115px) * 660 / 700));
+  width: min(660px, 92vw, calc((100vh - 140px) * 660 / 700));
   min-width: 280px;
   aspect-ratio: 660 / 700;
 }
@@ -432,6 +432,40 @@ body {
   font-weight: 600;
   color: #f8fafc;
   line-height: 1.35;
+}
+
+.brand-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.brand-footer strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.brand-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-links a {
+  color: var(--you);
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.brand-links a:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 .controls-panel {

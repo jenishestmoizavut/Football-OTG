@@ -30,3 +30,9 @@ python -m http.server 8000
 ```
 
 Then visit `http://localhost:8000`.
+
+## Creator (`@jenishdotone`)
+
+- **Main Page**: [jenishestmoizavut.github.io/jenish.one](https://jenishestmoizavut.github.io/jenish.one/)
+- **GitHub**: [@jenishestmoizavut](https://github.com/jenishestmoizavut)
+- **Instagram**: [@jenishdotone](https://instagram.com/jenishdotone)
