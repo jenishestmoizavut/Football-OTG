@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football OTG</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-top">
+      <div class="brand">
+        <img src="logo.svg" alt="" class="brand-logo" width="28" height="28" />
+        <h1>Football OTG</h1>
+      </div>
+
+      <div class="scoreboard" aria-label="Scoreboard">
+        <div class="team team-you">
+          <span class="dot"></span>
+          <span id="label-you" class="team-name">YOU</span>
+          <span id="score-you" class="score">0</span>
+        </div>
+        <div class="clock-box">
+          <span id="match-clock">02:00</span>
+          <span id="match-state" class="match-state">READY</span>
+        </div>
+        <div class="team team-ai">
+          <span id="score-ai" class="score">0</span>
+          <span id="label-ai" class="team-name">AI</span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="online-btn" class="btn btn-toggle" type="button" title="Play free real-time 1v1 online via WebRTC">
+          Online 1v1
+        </button>
+        <button id="reset-btn" class="btn btn-primary" type="button">
+          New Match
+        </button>
+        <button id="controls-toggle" class="btn btn-toggle" type="button" title="Settings & Controls">
+          ☰ Menu
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="pitch-frame">
+        <canvas id="game-canvas" width="660" height="700"></canvas>
+
+        <div id="tutorial-banner" class="tutorial-banner hidden">
+          <div class="tutorial-meta">
+            <span id="tutorial-step-badge" class="tutorial-badge">STEP 1 / 5</span>
+            <button id="tutorial-skip-btn" class="btn btn-small" type="button">Skip</button>
+          </div>
+          <p id="tutorial-text">Move your player using Mouse or WASD.</p>
+        </div>
+
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <h2 id="overlay-title">Football OTG</h2>
+            <p id="overlay-subtitle">4v4 Street-Style Vertical Pitch</p>
+            <div id="overlay-stats" class="overlay-stats hidden"></div>
+            <button id="start-btn" class="btn btn-primary btn-large" type="button">Kick Off vs AI</button>
+
+            <div class="online-box">
+              <div class="online-divider"><span>OR PLAY FREE ONLINE 1v1</span></div>
+              <div id="online-setup" class="online-setup">
+                <button id="host-btn" class="btn btn-online" type="button">Host Match</button>
+                <div class="join-row">
+                  <input id="join-code-input" type="text" maxlength="10" placeholder="Code (e.g. OTG-1234)" />
+                  <button id="join-btn" class="btn btn-online" type="button">Join</button>
+                </div>
+              </div>
+              <div id="online-status" class="online-status hidden">
+                <span id="online-status-text">Connecting...</span>
+                <div id="room-code-row" class="room-code-row hidden">
+                  <code id="room-code-display">OTG-0000</code>
+                  <button id="copy-code-btn" class="btn btn-icon" type="button">Copy</button>
+                </div>
+                <button id="cancel-online-btn" class="btn btn-small" type="button">Leave Online</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside id="controls-drawer" class="controls-panel collapsed" aria-hidden="true">
+        <div class="controls-header">
+          <h3>Settings &amp; Controls</h3>
+          <button id="controls-close" class="btn btn-icon" type="button" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="drawer-settings">
+          <label id="difficulty-pill" class="control-pill drawer-row">
+            <span>AI Difficulty</span>
+            <select id="difficulty-select">
+              <option value="easy">Easy</option>
+              <option value="pro" selected>Pro</option>
+              <option value="legend">Legend</option>
+            </select>
+          </label>
+
+          <button id="mouse-toggle" class="btn btn-toggle active drawer-btn" type="button">
+            Mouse Follow: ON
+          </button>
+
+          <button id="sound-toggle" class="btn btn-toggle active drawer-btn" type="button">
+            Sound: ON
+          </button>
+
+          <button id="tutorial-btn" class="btn btn-toggle drawer-btn" type="button">
+            Replay Tutorial
+          </button>
+        </div>
+
+        <div class="drawer-divider"></div>
+
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Mouse</kbd> <span>Move &amp; dribble</span></li>
+          <li><kbd>Shift</kbd> / <kbd>Click</kbd> (off-ball) <span>Switch player</span></li>
+          <li><kbd>Left-Click</kbd> / <kbd>Arrow</kbd> <span><strong>Pass</strong> toward cursor/dir</span></li>
+          <li><kbd>Space</kbd> / <kbd>Right-Click</kbd> <span><strong>Shoot</strong> (with ball) or <strong>Tackle</strong> (off-ball)</span></li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
