@@ -178,6 +178,8 @@
     shotsBefore: 0,
     tacklesBefore: 0,
     waitTimer: 0,
+    stepDone: false,
+    doneTimer: 0,
   };
 
   function startTutorial() {
@@ -216,6 +218,8 @@
   function setupTutorialStep(step) {
     tutorial.step = step;
     tutorial.waitTimer = 0;
+    tutorial.stepDone = false;
+    tutorial.doneTimer = 0;
     tutorial.passed = false;
     tutorial.switched = false;
     mouse.active = false;
@@ -333,35 +337,50 @@
     resolvePlayerCollisions();
     updateBall(dt);
 
+    if (tutorial.stepDone) {
+      tutorial.doneTimer -= dt;
+      if (tutorial.doneTimer <= 0) {
+        if (tutorial.step < 5) setupTutorialStep(tutorial.step + 1);
+        else finishTutorial(false);
+      }
+      return;
+    }
+
     if (tutorial.step === 1) {
       tutorial.movedDist += Math.hypot(focusedPlayer.vx, focusedPlayer.vy) * dt;
-      if (tutorial.movedDist > 160) {
+      if (tutorial.movedDist > 260) {
+        tutorial.stepDone = true;
+        tutorial.doneTimer = 0.75;
+        tutorialTextEl.textContent = 'Nice dribbling! Next: Passing...';
         sfx.save();
-        setupTutorialStep(2);
       }
     } else if (tutorial.step === 2) {
       const mate = players.find((p) => p.id === 'you-1');
-      if (tutorial.passed && mate && (ball.owner === mate || dist(ball.x, ball.y, mate.x, mate.y) < 38)) {
+      if (tutorial.passed && mate && ball.owner === mate) {
+        tutorial.stepDone = true;
+        tutorial.doneTimer = 0.75;
+        tutorialTextEl.textContent = 'Great pass! Next: Switching players...';
         sfx.save();
-        setupTutorialStep(3);
       }
     } else if (tutorial.step === 3) {
       if (tutorial.switched && focusedPlayer && focusedPlayer.id !== tutorial.prevFocusId) {
+        tutorial.stepDone = true;
+        tutorial.doneTimer = 0.75;
+        tutorialTextEl.textContent = 'Switched! Next: Shooting & Scoring...';
         sfx.save();
-        setupTutorialStep(4);
       }
     } else if (tutorial.step === 4) {
-      if (state.stats.shotsYou > tutorial.shotsBefore) {
-        tutorial.waitTimer += dt;
-        if (tutorial.waitTimer > 0.95) {
-          sfx.save();
-          setupTutorialStep(5);
-        }
+      // If keeper saves or shot misses and stops, give ball back to player to try again
+      if (!ball.owner && Math.hypot(ball.vx, ball.vy) < 15 && ball.y > PITCH.top) {
+        ball.owner = focusedPlayer;
+        ball.pickupCooldown = 0;
       }
     } else if (tutorial.step === 5) {
       if (state.stats.tacklesYou > tutorial.tacklesBefore) {
+        tutorial.stepDone = true;
+        tutorial.doneTimer = 0.9;
+        tutorialTextEl.textContent = 'Clean tackle! You are ready to play!';
         sfx.goal();
-        finishTutorial(false);
       }
     }
   }
@@ -1338,6 +1357,13 @@
   }
 
   function scoreGoal(scoringTeam) {
+    if (state.mode === 'tutorial' && tutorial.step === 4 && scoringTeam === 'you' && !tutorial.stepDone) {
+      tutorial.stepDone = true;
+      tutorial.doneTimer = 1.0;
+      tutorialTextEl.textContent = 'GOAL! Clinical finish! Final step: Tackling...';
+      sfx.goal();
+      return;
+    }
     if (state.mode === 'menu') {
       resetPositions(scoringTeam === 'you' ? 'ai' : 'you');
       return;
@@ -1997,8 +2023,54 @@
     ctx.restore();
   }
 
+  function drawTutorialHints() {
+    if (state.mode !== 'tutorial' || tutorial.stepDone) return;
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.007);
+    ctx.save();
+    if (tutorial.step === 2) {
+      const mate = players.find((p) => p.id === 'you-1');
+      if (mate && focusedPlayer) {
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 + pulse * 0.45})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(focusedPlayer.x, focusedPlayer.y);
+        ctx.lineTo(mate.x, mate.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(mate.x, mate.y, mate.radius + 9 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (tutorial.step === 3) {
+      const other = players.find((p) => p.team === 'you' && p !== focusedPlayer);
+      if (other) {
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.5 + pulse * 0.45})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(other.x, other.y, other.radius + 9 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (tutorial.step === 4) {
+      ctx.strokeStyle = `rgba(52, 211, 153, ${0.5 + pulse * 0.45})`;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(GOAL_LEFT - 4, PITCH.top - GOAL_DEPTH - 4, GOAL_WIDTH + 8, GOAL_DEPTH + 8);
+    } else if (tutorial.step === 5) {
+      const opp = players.find((p) => p.team === 'ai');
+      if (opp) {
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.5 + pulse * 0.45})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(opp.x, opp.y, opp.radius + 9 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function render() {
     drawPitch();
+    drawTutorialHints();
     const localP = getLocalActivePlayer();
     if (isInteractiveMode() && state.mouseFollow && mouse.active && localP && ball.owner === localP) {
       ctx.save();
