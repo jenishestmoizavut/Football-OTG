@@ -190,7 +190,12 @@
     updateHud();
   }
 
+  function track(name, params = {}) {
+    try { window.trackOtgEvent?.(name, params); } catch {}
+  }
+
   function finishTutorial(skipped = false) {
+    track('tutorial_complete', { skipped });
     try { localStorage.setItem('football_otg_tutorial_done', '1'); } catch {}
     tutorialBannerEl.classList.add('hidden');
     tutorialBtn.classList.remove('active');
@@ -572,6 +577,7 @@
     updateTeamLabels();
     updateHud();
     sfx.whistle();
+    track('match_start', { mode: net.role === 'offline' ? 'solo' : 'online_host', difficulty: state.difficulty });
     if (net.role === 'host') {
       sendNet({ type: 'sfx', name: 'whistle' });
       broadcastState();
@@ -1383,6 +1389,7 @@
     startBtn.textContent = net.role === 'host' ? 'Rematch' : 'Play Again';
     overlayEl.classList.remove('hidden');
     sfx.whistle();
+    track('match_complete', { mode: net.role === 'offline' ? 'solo' : 'online_host', score_you: state.scoreYou, score_opp: state.scoreAi });
     if (net.role === 'host') {
       sendNet({ type: 'sfx', name: 'whistle' });
       broadcastState();
@@ -2041,6 +2048,7 @@
     net.conn = conn;
     conn.on('open', () => {
       net.connected = true;
+      track('online_connected', { role: net.role });
       onlineBtn.classList.add('active');
       if (net.role === 'host') {
         startNewMatch();
@@ -2094,6 +2102,7 @@
     const digits = String(Math.floor(1000 + Math.random() * 9000));
     const code = `OTG-${digits}`;
     net.role = 'host';
+    track('online_host');
     net.roomCode = code;
     roomCodeDisplayEl.textContent = code;
     setOnlineStatus('Creating room...', true);
@@ -2125,6 +2134,7 @@
     }
     cleanupOnline();
     net.role = 'guest';
+    track('online_join');
     setOnlineStatus(`Joining OTG-${digits}...`, false);
 
     const peer = new window.Peer();

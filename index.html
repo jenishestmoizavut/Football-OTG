@@ -159,6 +159,29 @@
     </footer>
   </div>
 
+  <script type="module">
+    try {
+      if (location.protocol.startsWith('http')) {
+        const [{ initializeApp }, { getAnalytics, logEvent }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js'),
+        ]);
+        const app = initializeApp({
+          apiKey: 'AIzaSyCeXOGkZ0T0CpxVSYFxKLMXNB-NK-A_04s',
+          authDomain: 'football-otg.firebaseapp.com',
+          projectId: 'football-otg',
+          storageBucket: 'football-otg.firebasestorage.app',
+          messagingSenderId: '851919797828',
+          appId: '1:851919797828:web:a88ba1019bbed1269f0611',
+          measurementId: 'G-CWF31E9TZK',
+        });
+        const analytics = getAnalytics(app);
+        window.trackOtgEvent = (name, params = {}) => {
+          try { logEvent(analytics, name, params); } catch {}
+        };
+      }
+    } catch {}
+  </script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="game.js"></script>
 </body>
